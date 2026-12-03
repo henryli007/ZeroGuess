@@ -1,0 +1,10 @@
+node_modules/
+upstream/
+*.log
+
+# runtime state / credentials
+data/session.json
+data/learned.json
+data/training-log.jsonl
+data/train.out
+data/online.out

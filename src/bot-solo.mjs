@@ -1,0 +1,98 @@
+// Solo training loop: starts knowing only names, learns from every guess.
+import fs from 'node:fs';
+import path from 'node:path';
+import { Client } from './lib/http.mjs';
+import { Brain, loadRoster, describeGuess } from './brain.mjs';
+import { thinkDelayMs, typingDelayMs, hardnessFromCandidates, sleep as nap } from './lib/human.mjs';
+
+const DATA = path.resolve(import.meta.dirname, '../data');
+const mode = process.argv[2] || 'beginner';
+const wantGames = Number(process.argv[3] || 10);
+const LOG = path.join(DATA, 'training-log.jsonl');
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const roster = loadRoster();
+const brain = new Brain({ roster });
+console.log(`mode=${mode} known players=${brain.learnedCount}/${roster.length}`);
+
+const client = new Client();
+await client.pow();
+await client.guestSession();
+
+async function call(pathname, body, { minGap = 2100 } = {}) {
+  const started = Date.now();
+  let res = await client.api(pathname, { method: 'POST', body });
+  if (res.status === 429) {
+    await sleep(2000);
+    res = await client.api(pathname, { method: 'POST', body });
+  }
+  const wait = minGap - (Date.now() - started);
+  if (wait > 0) await sleep(wait);
+  return res;
+}
+
+const results = [];
+for (let g = 1; g <= wantGames; g++) {
+  await sleep(6300); // /api/game/start: 10 per minute
+  let started;
+  try {
+    started = await call('/game/start', { mode, variant: 'classic' }, { minGap: 0 });
+  } catch (err) {
+    console.error('start network error:', err.message);
+    continue;
+  }
+  if (started.status !== 200) {
+    console.error('start failed', started.status, started.text);
+    continue;
+  }
+  const { gameId } = started.json;
+  await nap(thinkDelayMs({ phase: 'first', candidates: 20 }));
+  const history = [];
+  const excluded = new Set();
+  let status = 'playing';
+  let answer;
+
+  while (status === 'playing' && history.length < 8) {
+    const alive = brain.candidatesFrom(history, excluded).length;
+    const { player, reason } = brain.nextGuess({ history, excluded });
+    if (!player) break;
+    excluded.add(player.id);
+    await nap(thinkDelayMs({ candidates: alive, hardness: hardnessFromCandidates(alive) }) + typingDelayMs(player.nickname));
+
+    let res;
+    try {
+      res = await call(`/game/${gameId}/guess`, { playerId: player.id });
+    } catch (err) {
+      console.error('guess network error:', err.message);
+      continue;
+    }
+    if (res.status !== 200) {
+      console.warn('guess failed', res.status, res.text);
+      if (res.json?.code === 'ALREADY_GUESSED') continue;
+      break;
+    }
+    const { feedback } = res.json;
+    status = res.json.status;
+    answer = res.json.answer;
+    history.push(feedback);
+    brain.learnFromFeedback(feedback);
+    if (process.env.VERBOSE) {
+      console.log(`  #${history.length} ${describeGuess(feedback)} [${reason}] -> ${feedback.correct ? 'HIT' : 'miss'}`);
+    }
+  }
+  if (answer) brain.learnAnswer(answer);
+  const won = status === 'won';
+  brain.recordGame(won, history.length);
+
+  results.push({ game: g, won, guesses: history.length, learned: brain.learnedCount });
+  brain.flush();
+  fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), mode, ...results.at(-1) }) + '\n');
+  console.log(`game ${g}/${wantGames}: ${won ? 'won' : 'lost'} in ${history.length} guesses | learned ${brain.learnedCount}${answer ? ` | answer ${answer.nickname}` : ''}`);
+}
+
+const wins = results.filter((r) => r.won).length;
+const half = Math.ceil(results.length / 2);
+const rate = (arr) => (arr.length ? Math.round((arr.filter((r) => r.won).length / arr.length) * 100) : 0);
+console.log(`\nsummary: ${wins}/${results.length} wins (${Math.round((wins / results.length) * 100)}%)`);
+console.log(`  first half ${rate(results.slice(0, half))}% | second half ${rate(results.slice(half))}%`);
+console.log(`  learned ${brain.learnedCount}/${roster.length} players`);
