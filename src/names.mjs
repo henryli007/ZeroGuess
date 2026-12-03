@@ -1,25 +1,15 @@
 // Name discovery with a cold start: the bot begins knowing no names at all.
 // The site's guess box is backed by a full autocomplete list, but a player only
-// ever sees the names under the prefix they typed. This book mirrors that:
-// names are fetched only when a prefix is queried, and only the surfaced names
-// are remembered. It never exposes or relies on the total player count.
-import fs from 'node:fs';
-import path from 'node:path';
-
-const DATA = path.resolve(import.meta.dirname, '../data');
+// sees the names under the prefix they typed. This book mirrors that and keeps
+// the surfaced names in memory only: a name is a probe that buys one feedback
+// sample, not knowledge. The persistent knowledge base stores attributes alone.
 const PREFIXES = 'abcdefghijklmnopqrstuvwxyz0123456789'.split('');
-const readJson = (file, fallback) => {
-  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
-};
-
 export class NameBook {
-  constructor({ client, storePath = path.join(DATA, 'names.json'), rng = Math.random } = {}) {
+  constructor({ client, rng = Math.random } = {}) {
     this.client = client;
-    this.storePath = storePath;
     this.rng = rng;
-    const stored = readJson(storePath, { names: {}, prefixes: [] });
-    this.names = new Map(Object.entries(stored.names ?? {}).map(([id, n]) => [Number(id), n]));
-    this.prefixes = new Set(stored.prefixes ?? []);
+    this.names = new Map();
+    this.prefixes = new Set();
     this.list = null;
     this.loading = null;
   }
@@ -75,14 +65,5 @@ export class NameBook {
     // Every prefix has been surfaced: use any remembered name not yet guessed.
     const rest = [...this.names.values()].filter((x) => !excludeIds.has(x.id) && !learned[x.id]);
     return rest.length ? rest[Math.floor(rng() * rest.length)] : null;
-  }
-
-  flush() {
-    const stored = readJson(this.storePath, { names: {}, prefixes: [] });
-    const names = { ...stored.names };
-    for (const [id, row] of this.names) names[id] = row;
-    const prefixes = [...new Set([...(stored.prefixes ?? []), ...this.prefixes])];
-    fs.writeFileSync(this.storePath + '.tmp', JSON.stringify({ names, prefixes }));
-    fs.renameSync(this.storePath + '.tmp', this.storePath);
   }
 }

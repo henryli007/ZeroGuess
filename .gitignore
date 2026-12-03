@@ -8,5 +8,3 @@ data/learned.json
 data/training-log.jsonl
 data/train.out
 data/online.out
-data/names.json
-data/names-*.json

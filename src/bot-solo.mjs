@@ -13,7 +13,6 @@ const mode = process.argv[2] || 'beginner';
 const wantGames = Number(process.argv[3] || 10);
 const LOG = path.join(DATA, 'training-log.jsonl');
 const LEARNED = process.env.LEARNED_STORE || path.join(DATA, 'learned.json');
-const NAMES = process.env.NAMES_STORE || path.join(DATA, 'names.json');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -22,7 +21,7 @@ await client.pow();
 await client.guestSession();
 
 const brain = new Brain({ storePath: LEARNED });
-const names = new NameBook({ client, storePath: NAMES });
+const names = new NameBook({ client });
 console.log(`mode=${mode} known names=${names.knownCount} learned players=${brain.learnedCount}`);
 
 async function call(pathname, body, { minGap = 2100 } = {}) {
@@ -101,7 +100,6 @@ for (let g = 1; g <= wantGames; g++) {
 
   results.push({ game: g, won, guesses: history.length, learned: brain.learnedCount });
   brain.flush();
-  names.flush();
   fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), mode, ...results.at(-1) }) + '\n');
   console.log(`game ${g}/${wantGames}: ${won ? 'won' : 'lost'} in ${history.length} guesses | learned ${brain.learnedCount} names ${names.knownCount}${answer ? ` | answer ${answer.nickname}` : ''}`);
 }

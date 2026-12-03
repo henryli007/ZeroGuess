@@ -27,10 +27,7 @@ export class RoomBot {
     this.guessTimer = null;
     this.stop = false;
     this.brain = new Brain();
-    this.names = new NameBook({
-      client: this.http,
-      storePath: path.resolve(import.meta.dirname, `../data/names-${name.replace(/[^a-z0-9_-]/gi, '_')}.json`),
-    });
+    this.names = new NameBook({ client: this.http });
     this.speed = 0.85 + Math.random() * 0.45; // each bot has its own tempo
   }
 
@@ -103,7 +100,6 @@ export class RoomBot {
       this.roundResult = payload.room.roundResult;
       this.brain.learnAnswer(payload.room.roundResult?.answer);
       this.brain.flush();
-      this.names.flush();
       this.clearTimer();
       if (this.verbose) log(this.name, 'round over', JSON.stringify(this.roundResult));
     });
