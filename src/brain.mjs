@@ -11,10 +11,10 @@ const NUM_CLOSE = { age: 3, majorChampionships: 1, majorAppearances: 1 };
 const FIELDS = ['nationality', 'region', 'team', 'age', 'role', 'majorChampionships', 'majorAppearances', 'isActive'];
 const NUMERIC = ['age', 'majorChampionships', 'majorAppearances'];
 
-// When coverage of the surfaced names is still low and the candidate set has almost
-// collapsed, spend one guess on a new name before the budget runs out. 0 disables
-// the rule. Tuned by src/simulate.mjs.
-export let EXPLORE_COVERAGE = 0;
+// While less than this share of the surfaced names is known, a candidate set larger
+// than the remaining budget cannot be enumerated in time: spend the guess on a new
+// name instead. 0 disables the rule. Tuned by the sequential replay in the test log.
+export let EXPLORE_COVERAGE = 0.7;
 export function setExploreCoverage(v) { EXPLORE_COVERAGE = Number(v); }
 
 const readJson = (file, fallback) => {
@@ -219,8 +219,8 @@ export class Brain {
     const possible = this.candidatesFrom(history, excluded);
     if (!possible.length) return null;
     if (possible.length === 1) return { player: possible[0], reason: 'deduced' };
-    if (EXPLORE_COVERAGE > 0 && population > 0 && possible.length <= 3 && remaining > 2) {
-      const coverage = Object.keys(this.players).length / population;
+    if (EXPLORE_COVERAGE > 0 && population > 0 && possible.length > remaining) {
+      const coverage = this.learnedCount / population;
       if (coverage < EXPLORE_COVERAGE) return null;
     }
     const complete = possible.filter(Brain.isComplete);

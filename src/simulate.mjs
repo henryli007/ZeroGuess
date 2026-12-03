@@ -10,8 +10,8 @@ import { Brain, setExploreCoverage } from './brain.mjs';
 
 const DATA = path.resolve(import.meta.dirname, '../data');
 const targetsPerPoint = Number(process.argv[2] || 120);
-const exploreCoverage = Number(process.argv[3] || 0);
-setExploreCoverage(exploreCoverage);
+const exploreCoverage = process.argv[3] === undefined ? null : Number(process.argv[3]);
+if (exploreCoverage !== null) setExploreCoverage(exploreCoverage);
 const MAX_GUESSES = 8;
 
 const readJson = (file, fallback) => {
@@ -102,7 +102,7 @@ const out = {
   generatedAt: new Date().toISOString(),
   targetsPerPoint,
   universe: universe.length,
-  exploreCoverage,
+  exploreCoverage: exploreCoverage ?? null,
   rows,
 };
 fs.writeFileSync(path.join(DATA, 'sim-results.json'), JSON.stringify(out, null, 2));
