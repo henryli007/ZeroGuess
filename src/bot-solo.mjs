@@ -59,7 +59,7 @@ for (let g = 1; g <= wantGames; g++) {
 
   while (status === 'playing' && history.length < 8) {
     const alive = brain.candidatesFrom(history, excluded).length;
-    let pick = brain.nextGuess({ history, excluded });
+    let pick = brain.nextGuess({ history, excluded, population: names.knownCount, remaining: 8 - history.length });
     if (!pick) {
       const fresh = await names.nextUnknown({ excludeIds: excluded, learned: brain.players });
       if (fresh) pick = { player: fresh, reason: 'explore' };

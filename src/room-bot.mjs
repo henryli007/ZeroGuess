@@ -188,7 +188,7 @@ export class RoomBot {
     if (!this.roundId || this.matchOver) return;
     this.excluded = this.excluded ?? new Set();
     const alive = this.brain.candidatesFrom(this.history, this.excluded).length;
-    let pick = this.brain.nextGuess({ history: this.history, excluded: this.excluded });
+    let pick = this.brain.nextGuess({ history: this.history, excluded: this.excluded, population: this.names.knownCount, remaining: 8 - this.history.length });
     if (!pick) {
       const fresh = await this.names.nextUnknown({ excludeIds: this.excluded, learned: this.brain.players });
       if (fresh) pick = { player: fresh, reason: 'explore' };

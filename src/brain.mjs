@@ -11,6 +11,12 @@ const NUM_CLOSE = { age: 3, majorChampionships: 1, majorAppearances: 1 };
 const FIELDS = ['nationality', 'region', 'team', 'age', 'role', 'majorChampionships', 'majorAppearances', 'isActive'];
 const NUMERIC = ['age', 'majorChampionships', 'majorAppearances'];
 
+// When coverage of the surfaced names is still low and the candidate set has almost
+// collapsed, spend one guess on a new name before the budget runs out. 0 disables
+// the rule. Tuned by src/simulate.mjs.
+export let EXPLORE_COVERAGE = 0;
+export function setExploreCoverage(v) { EXPLORE_COVERAGE = Number(v); }
+
 const readJson = (file, fallback) => {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
 };
@@ -209,10 +215,14 @@ export class Brain {
    * reduction over the candidate set, with a bonus for guesses that can win now.
    * Returns null when nothing is known yet (the caller should explore a new name).
    */
-  nextGuess({ history = [], excluded = new Set() } = {}) {
+  nextGuess({ history = [], excluded = new Set(), population = 0, remaining = 8 } = {}) {
     const possible = this.candidatesFrom(history, excluded);
     if (!possible.length) return null;
     if (possible.length === 1) return { player: possible[0], reason: 'deduced' };
+    if (EXPLORE_COVERAGE > 0 && population > 0 && possible.length <= 3 && remaining > 2) {
+      const coverage = Object.keys(this.players).length / population;
+      if (coverage < EXPLORE_COVERAGE) return null;
+    }
     const complete = possible.filter(Brain.isComplete);
     if (!complete.length) return { player: possible[0], reason: 'candidate' };
     return { player: this.#infoGainPick(complete, excluded), reason: 'info-gain' };

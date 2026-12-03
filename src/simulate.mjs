@@ -6,10 +6,12 @@
 // discover, so the curve falls as prior knowledge grows. This mirrors real play.
 import fs from 'node:fs';
 import path from 'node:path';
-import { Brain } from './brain.mjs';
+import { Brain, setExploreCoverage } from './brain.mjs';
 
 const DATA = path.resolve(import.meta.dirname, '../data');
 const targetsPerPoint = Number(process.argv[2] || 120);
+const exploreCoverage = Number(process.argv[3] || 0);
+setExploreCoverage(exploreCoverage);
 const MAX_GUESSES = 8;
 
 const readJson = (file, fallback) => {
@@ -52,7 +54,7 @@ function game(policy, prior, target) {
   for (let turn = 1; turn <= MAX_GUESSES; turn++) {
     let pick = policy === 'legacy'
       ? brain.legacyGuess({ history, excluded })
-      : brain.nextGuess({ history, excluded });
+      : brain.nextGuess({ history, excluded, population: universe.length, remaining: MAX_GUESSES - turn + 1 });
     if (!pick) {
       const fresh = universe.filter((p) => !known.has(p.id) && !excluded.has(p.id));
       if (!fresh.length) return { won: false, guesses: turn - 1 };
@@ -100,6 +102,7 @@ const out = {
   generatedAt: new Date().toISOString(),
   targetsPerPoint,
   universe: universe.length,
+  exploreCoverage,
   rows,
 };
 fs.writeFileSync(path.join(DATA, 'sim-results.json'), JSON.stringify(out, null, 2));
