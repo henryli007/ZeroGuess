@@ -1,6 +1,6 @@
-// Zero-knowledge brain: the bot starts knowing only player *names* (the autocomplete
-// roster) and learns attributes exclusively from in-game feedback, persisting them
-// across matches in data/learned.json.
+// Zero-knowledge brain. It starts with no roster at all: names arrive one prefix at
+// a time (see names.mjs) and attributes only from in-game feedback. Guess selection
+// is an expected-information-gain search over the players it has already met.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -9,23 +9,17 @@ const DEFAULT_STORE = path.join(DATA, 'learned.json');
 
 const NUM_CLOSE = { age: 3, majorChampionships: 1, majorAppearances: 1 };
 const FIELDS = ['nationality', 'region', 'team', 'age', 'role', 'majorChampionships', 'majorAppearances', 'isActive'];
+const NUMERIC = ['age', 'majorChampionships', 'majorAppearances'];
 
 const readJson = (file, fallback) => {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
 };
 
-export function loadRoster() {
-  const file = path.join(DATA, 'roster.json');
-  const data = readJson(file, null);
-  if (!data) throw new Error('missing data/roster.json (run: npm run roster)');
-  return data.players;
-}
+const levelToken = (a, b) => (a === b ? 0 : 1);
 
 export class Brain {
-  constructor({ storePath = DEFAULT_STORE, roster = loadRoster() } = {}) {
+  constructor({ storePath = DEFAULT_STORE } = {}) {
     this.storePath = storePath;
-    this.roster = roster;
-    this.byId = new Map(roster.map((p) => [p.id, p]));
     const stored = readJson(storePath, { players: {}, stats: { games: 0, wins: 0, guesses: 0 } });
     this.players = stored.players ?? {};
     this.stats = stored.stats ?? { games: 0, wins: 0, guesses: 0 };
@@ -36,7 +30,11 @@ export class Brain {
     return Object.keys(this.players).length;
   }
 
-  /** Record a player's full attribute vector, learned from a visible guess feedback. */
+  static isComplete(p) {
+    return p && FIELDS.every((f) => p[f] !== undefined);
+  }
+
+  /** Record a player's attribute vector from a guess feedback. */
   learnFromFeedback(fb) {
     const a = fb.attributes ?? {};
     const row = { id: fb.playerId, nickname: fb.nickname };
@@ -49,7 +47,7 @@ export class Brain {
     return this.#savePlayer(row, complete);
   }
 
-  /** Turtle-soup answers come with every field, so this one is complete. */
+  /** Turtle-soup answers come with every field. */
   learnAnswerFull(answer) {
     if (!answer?.id) return;
     return this.#savePlayer({ ...answer, isActive: Boolean(answer.isActive) }, true);
@@ -111,7 +109,7 @@ export class Brain {
     }
     if (a.team) {
       if (a.team.level === 'correct') eq('team', guess.team);
-      else neq('team', guess.team); // 'close' = guess.team appears in target history, unknowable here
+      else neq('team', guess.team); // 'close' means the team is in the target's history
     }
     if (a.role) {
       if (a.role.level === 'correct') eq('role', guess.role);
@@ -121,7 +119,7 @@ export class Brain {
       if (a.isActive.level === 'correct') eq('isActive', Boolean(guess.isActive));
       else neq('isActive', Boolean(guess.isActive));
     }
-    for (const field of ['age', 'majorChampionships', 'majorAppearances']) {
+    for (const field of NUMERIC) {
       const f = a[field];
       if (!f || !f.level) continue;
       const v = Number(guess[field]);
@@ -146,53 +144,125 @@ export class Brain {
     return true;
   }
 
+  /** Compact feedback signature for two known players, used for information gain. */
+  static signatureCode(g, t) {
+    // nationality: 0 same, 1 same region, 2 different
+    const nat = g.nationality === t.nationality ? 0 : (g.region && g.region === t.region ? 1 : 2);
+    let code = nat;
+    code = (code << 1) | levelToken(g.region, t.region);
+    code = (code << 1) | levelToken(g.team, t.team);
+    code = (code << 1) | levelToken(g.role, t.role);
+    code = (code << 1) | levelToken(Boolean(g.isActive), Boolean(t.isActive));
+    for (const field of NUMERIC) {
+      const range = NUM_CLOSE[field];
+      const d = Number(t[field]) - Number(g[field]);
+      let bucket;
+      if (d === 0) bucket = 0;
+      else if (Math.abs(d) <= range) bucket = d > 0 ? 1 : 2;
+      else bucket = d > 0 ? 3 : 4;
+      code = (code << 3) | bucket;
+    }
+    return code;
+  }
+
+  /** Server-shaped feedback for a guess against a known target (simulation only). */
+  static feedbackFor(guess, target) {
+    const text = (a, b) => ({ value: a, level: a === b ? 'correct' : 'wrong' });
+    const nat = guess.nationality === target.nationality
+      ? { value: guess.nationality, level: 'correct' }
+      : (guess.region && guess.region === target.region
+        ? { value: guess.nationality, level: 'close' }
+        : { value: guess.nationality, level: 'wrong' });
+    const num = (field) => {
+      const g = Number(guess[field]);
+      const t = Number(target[field]);
+      const range = NUM_CLOSE[field];
+      const d = t - g;
+      if (d === 0) return { value: g, level: 'correct' };
+      return { value: g, level: Math.abs(d) <= range ? 'close' : 'wrong', hint: d > 0 ? 'higher' : 'lower' };
+    };
+    return {
+      playerId: guess.id,
+      nickname: guess.nickname,
+      correct: guess.id === target.id,
+      attributes: {
+        nationality: nat,
+        region: text(guess.region, target.region),
+        team: text(guess.team, target.team),
+        age: num('age'),
+        role: text(guess.role, target.role),
+        majorChampionships: num('majorChampionships'),
+        majorAppearances: num('majorAppearances'),
+        isActive: { value: Boolean(guess.isActive), level: Boolean(guess.isActive) === Boolean(target.isActive) ? 'correct' : 'wrong' },
+      },
+    };
+  }
+
   candidatesFrom(history, excluded) {
     const cs = [];
     for (const fb of history) cs.push(...Brain.constraintsFrom(fb));
-    const list = Object.values(this.players).filter((p) => !excluded.has(p.id) && Brain.matches(p, cs));
-    return list;
+    return Object.values(this.players).filter((p) => !excluded.has(p.id) && Brain.matches(p, cs));
   }
 
-  /** Pick the next guess. Returns { player, reason }. */
-  nextGuess({ history = [], excluded = new Set(), rng = Math.random } = {}) {
-    const cands = this.candidatesFrom(history, excluded);
-    const remaining = Math.max(1, 8 - history.length);
+  /**
+   * Pick the next guess among players already met. Maximises expected entropy
+   * reduction over the candidate set, with a bonus for guesses that can win now.
+   * Returns null when nothing is known yet (the caller should explore a new name).
+   */
+  nextGuess({ history = [], excluded = new Set() } = {}) {
+    const possible = this.candidatesFrom(history, excluded);
+    if (!possible.length) return null;
+    if (possible.length === 1) return { player: possible[0], reason: 'deduced' };
+    const complete = possible.filter(Brain.isComplete);
+    if (!complete.length) return { player: possible[0], reason: 'candidate' };
+    return { player: this.#infoGainPick(complete, excluded), reason: 'info-gain' };
+  }
 
+  /** Baseline used by the offline benchmark: pick by per-attribute entropy only. */
+  legacyGuess({ history = [], excluded = new Set() } = {}) {
+    const cands = this.candidatesFrom(history, excluded).filter(Brain.isComplete);
+    if (!cands.length) return null;
     if (cands.length === 1) return { player: cands[0], reason: 'deduced' };
-    if (cands.length > 1 && cands.length <= remaining) {
-      return { player: this.#entropyPick(cands), reason: 'candidate' };
-    }
-
-    const unlearned = this.roster.filter((p) => !this.players[p.id] && !excluded.has(p.id));
-    if (unlearned.length) return { player: this.#typingPick(unlearned, rng), reason: 'explore' };
-
-    const pool = cands.length ? cands : Object.values(this.players).filter((p) => !excluded.has(p.id));
-    return { player: this.#entropyPick(pool.length ? pool : this.roster), reason: 'fallback' };
+    return { player: this.#entropyPick(cands), reason: 'entropy' };
   }
 
-  /** Mimic the autocomplete UX: pick a starting letter first, then a name under it. */
-  #typingPick(unlearned, rng) {
-    const byPrefix = new Map();
-    for (const p of unlearned) {
-      const key = (p.nickname[0] ?? '#').toLowerCase();
-      if (!byPrefix.has(key)) byPrefix.set(key, []);
-      byPrefix.get(key).push(p);
+  #infoGainPick(cands, excluded) {
+    // Guessing a known candidate both can win now and carries information; probing
+    // with non-candidates costs a turn and loses the chance to hit, which the
+    // offline benchmark shows is not worth it in this game.
+    const pool = cands;
+    const n = cands.length;
+    let best = cands[0];
+    let bestScore = -Infinity;
+    for (const g of pool) {
+      const groups = new Map();
+      for (const t of cands) {
+        const k = Brain.signatureCode(g, t);
+        groups.set(k, (groups.get(k) ?? 0) + 1);
+      }
+      let h = 0;
+      for (const count of groups.values()) {
+        const p = count / n;
+        h -= p * Math.log2(p);
+      }
+      // Expected size of the bucket the answer falls into. Minimising this is
+      // what actually reduces the number of remaining guesses; entropy alone
+      // prefers a few huge buckets plus many singletons.
+      let expected = 0;
+      for (const count of groups.values()) expected += (count * count) / n;
+      const score = -expected;
+      if (score > bestScore) { bestScore = score; best = g; }
     }
-    const prefixes = [...byPrefix.keys()];
-    const prefix = prefixes[Math.floor(rng() * prefixes.length)];
-    const bucket = byPrefix.get(prefix);
-    return bucket[Math.floor(rng() * bucket.length)];
+    return best;
   }
 
+  /** Legacy heuristic: prefer the player whose attribute buckets are least surprising. */
   #entropyPick(candidates) {
     const buckets = new Map();
     for (const field of FIELDS) {
       const counts = new Map();
       const keyOf = (p) => (field === 'age' ? Math.round(p[field] / 2) : `${p[field]}`);
-      for (const p of candidates) {
-        const k = keyOf(p);
-        counts.set(k, (counts.get(k) ?? 0) + 1);
-      }
+      for (const p of candidates) counts.set(keyOf(p), (counts.get(keyOf(p)) ?? 0) + 1);
       buckets.set(field, { counts, keyOf });
     }
     let best = candidates[0];
@@ -200,8 +270,7 @@ export class Brain {
     for (const p of candidates) {
       let score = 0;
       for (const { counts, keyOf } of buckets.values()) {
-        const k = keyOf(p);
-        const prob = (counts.get(k) ?? 0) / candidates.length;
+        const prob = (counts.get(keyOf(p)) ?? 0) / candidates.length;
         score -= prob * Math.log2(prob);
       }
       if (score > bestScore) { bestScore = score; best = p; }
@@ -215,7 +284,7 @@ export class Brain {
     if (won) this.stats.wins += 1;
   }
 
-  /** Merge our learned players into the store (two bots may run in one process). */
+  /** Merge learned players into the store (two bots may run in one process). */
   flush() {
     const stored = readJson(this.storePath, { players: {}, stats: { games: 0, wins: 0, guesses: 0 } });
     const old = stored.players ?? {};

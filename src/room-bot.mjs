@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { io } from 'socket.io-client';
 import { BASE, Client } from './lib/http.mjs';
 import { Brain } from './brain.mjs';
+import { NameBook } from './names.mjs';
 import { thinkDelayMs, hardnessFromCandidates } from './lib/human.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -26,6 +27,10 @@ export class RoomBot {
     this.guessTimer = null;
     this.stop = false;
     this.brain = new Brain();
+    this.names = new NameBook({
+      client: this.http,
+      storePath: path.resolve(import.meta.dirname, `../data/names-${name.replace(/[^a-z0-9_-]/gi, '_')}.json`),
+    });
     this.speed = 0.85 + Math.random() * 0.45; // each bot has its own tempo
   }
 
@@ -98,6 +103,7 @@ export class RoomBot {
       this.roundResult = payload.room.roundResult;
       this.brain.learnAnswer(payload.room.roundResult?.answer);
       this.brain.flush();
+      this.names.flush();
       this.clearTimer();
       if (this.verbose) log(this.name, 'round over', JSON.stringify(this.roundResult));
     });
@@ -186,11 +192,21 @@ export class RoomBot {
     if (!this.roundId || this.matchOver) return;
     this.excluded = this.excluded ?? new Set();
     const alive = this.brain.candidatesFrom(this.history, this.excluded).length;
-    const { player: pick, reason } = this.brain.nextGuess({ history: this.history, excluded: this.excluded });
-    if (!pick) return;
-    this.excluded.add(pick.id);
-    if (process.env.DEBUG_SOCKET) log(this.name, `hist=${this.history.length} learned=${this.brain.learnedCount} pick=${pick.nickname} [${reason}]`);
-    const res = await this.emit('game:guess', { playerId: pick.id, roundId: this.roundId, eventId: randomUUID() });
+    let pick = this.brain.nextGuess({ history: this.history, excluded: this.excluded });
+    if (!pick) {
+      const fresh = await this.names.nextUnknown({ excludeIds: this.excluded, learned: this.brain.players });
+      if (fresh) pick = { player: fresh, reason: 'explore' };
+      else {
+        const spare = Object.values(this.brain.players).filter((p) => Brain.isComplete(p) && !this.excluded.has(p.id));
+        if (!spare.length) return;
+        pick = { player: spare[Math.floor(Math.random() * spare.length)], reason: 'fallback' };
+      }
+    }
+    const player = pick.player;
+    const reason = pick.reason;
+    this.excluded.add(player.id);
+    if (process.env.DEBUG_SOCKET) log(this.name, `hist=${this.history.length} learned=${this.brain.learnedCount} pick=${player.nickname} [${reason}]`);
+    const res = await this.emit('game:guess', { playerId: player.id, roundId: this.roundId, eventId: randomUUID() });
     if (res.code === 'GUESS_COOLDOWN') {
       this.scheduleGuess(Math.max(this.room?.guessIntervalMs ?? 1000, 1000) + 150 + Math.random() * 400);
       return;
@@ -201,7 +217,7 @@ export class RoomBot {
       return;
     }
     if (res.room) this.room = res.room;
-    if (this.verbose) log(this.name, `guessed ${pick.nickname}`);
+    if (this.verbose) log(this.name, `guessed ${player.nickname}`);
     // next guess once feedback lands, respecting the configured interval
     const floor = Math.max(this.room?.guessIntervalMs ?? 1000, 1000) + 120;
     const think = thinkDelayMs({ candidates: alive, hardness: hardnessFromCandidates(alive), speed: this.speed });

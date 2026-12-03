@@ -1,0 +1,124 @@
+{
+  "generatedAt": "2026-12-03T08:34:27.684Z",
+  "targetsPerPoint": 200,
+  "universe": 557,
+  "rows": [
+    {
+      "known": 0,
+      "legacy": {
+        "winRate": 0.015,
+        "avgGuesses": 7.925,
+        "avgWinningGuesses": 3
+      },
+      "ig": {
+        "winRate": 0.035,
+        "avgGuesses": 7.89,
+        "avgWinningGuesses": 4.857142857142857
+      }
+    },
+    {
+      "known": 25,
+      "legacy": {
+        "winRate": 0.06,
+        "avgGuesses": 7.69,
+        "avgWinningGuesses": 2.8333333333333335
+      },
+      "ig": {
+        "winRate": 0.055,
+        "avgGuesses": 7.725,
+        "avgWinningGuesses": 3
+      }
+    },
+    {
+      "known": 50,
+      "legacy": {
+        "winRate": 0.11,
+        "avgGuesses": 7.375,
+        "avgWinningGuesses": 2.3181818181818183
+      },
+      "ig": {
+        "winRate": 0.115,
+        "avgGuesses": 7.39,
+        "avgWinningGuesses": 2.6956521739130435
+      }
+    },
+    {
+      "known": 100,
+      "legacy": {
+        "winRate": 0.19,
+        "avgGuesses": 6.99,
+        "avgWinningGuesses": 2.6842105263157894
+      },
+      "ig": {
+        "winRate": 0.19,
+        "avgGuesses": 6.985,
+        "avgWinningGuesses": 2.6578947368421053
+      }
+    },
+    {
+      "known": 200,
+      "legacy": {
+        "winRate": 0.42,
+        "avgGuesses": 5.82,
+        "avgWinningGuesses": 2.8095238095238093
+      },
+      "ig": {
+        "winRate": 0.42,
+        "avgGuesses": 5.755,
+        "avgWinningGuesses": 2.6547619047619047
+      }
+    },
+    {
+      "known": 300,
+      "legacy": {
+        "winRate": 0.56,
+        "avgGuesses": 5.21,
+        "avgWinningGuesses": 3.017857142857143
+      },
+      "ig": {
+        "winRate": 0.57,
+        "avgGuesses": 5.015,
+        "avgWinningGuesses": 2.763157894736842
+      }
+    },
+    {
+      "known": 400,
+      "legacy": {
+        "winRate": 0.75,
+        "avgGuesses": 4.305,
+        "avgWinningGuesses": 3.0733333333333333
+      },
+      "ig": {
+        "winRate": 0.755,
+        "avgGuesses": 4.03,
+        "avgWinningGuesses": 2.7417218543046356
+      }
+    },
+    {
+      "known": 500,
+      "legacy": {
+        "winRate": 0.92,
+        "avgGuesses": 3.575,
+        "avgWinningGuesses": 3.1902173913043477
+      },
+      "ig": {
+        "winRate": 0.925,
+        "avgGuesses": 3.285,
+        "avgWinningGuesses": 2.902702702702703
+      }
+    },
+    {
+      "known": 557,
+      "legacy": {
+        "winRate": 1,
+        "avgGuesses": 3.17,
+        "avgWinningGuesses": 3.17
+      },
+      "ig": {
+        "winRate": 1,
+        "avgGuesses": 2.88,
+        "avgWinningGuesses": 2.88
+      }
+    }
+  ]
+}

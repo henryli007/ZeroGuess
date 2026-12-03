@@ -3,9 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Zero-knowledge bot for the csgofriberg CS Major guessing game: starts with names only, learns every attribute from in-game feedback.",
+  "description": "Zero-knowledge bot for the csgofriberg CS Major guessing game: cold start with no names, learns attributes from feedback, guesses by expected remaining candidates.",
   "scripts": {
-    "roster": "node src/fetch-roster.mjs",
     "train": "node src/bot-solo.mjs beginner 40",
     "solo": "node src/bot-solo.mjs beginner 3",
     "room": "node src/match-test.mjs beginner",
@@ -14,7 +13,8 @@
     "login": "node src/login.mjs",
     "analyze": "node src/analyze-training.mjs 5",
     "soup": "node src/bot-soup.mjs beginner 1",
-    "normal": "node src/bot-solo.mjs normal 20"
+    "normal": "node src/bot-solo.mjs normal 20",
+    "sim": "node src/simulate.mjs 120"
   },
   "dependencies": {
     "socket.io-client": "^4.8.4"

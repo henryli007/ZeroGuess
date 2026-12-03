@@ -89,6 +89,20 @@ function nextQuestion(ranges, roleAsked, activeAsked, cands, excluded) {
   for (const c of cands) {
     if (c.nationality && !asked.has(key('nationality', c.nationality))) return { field: 'nationality', value: c.nationality };
   }
+  // No candidates left: ask about the most common teams/nationalities among every
+  // player seen so far. A hit rebuilds the candidate set instead of giving up.
+  const teams = new Map();
+  const nations = new Map();
+  for (const p of Object.values(brain.players)) {
+    if (p.team) teams.set(p.team, (teams.get(p.team) ?? 0) + 1);
+    if (p.nationality) nations.set(p.nationality, (nations.get(p.nationality) ?? 0) + 1);
+  }
+  for (const [team] of [...teams].sort((a, b) => b[1] - a[1])) {
+    if (!asked.has(key('team', team))) return { field: 'team', value: team };
+  }
+  for (const [nation] of [...nations].sort((a, b) => b[1] - a[1])) {
+    if (!asked.has(key('nationality', nation))) return { field: 'nationality', value: nation };
+  }
   return null;
 }
 
@@ -152,6 +166,10 @@ for (let g = 1; g <= wantGames; g++) {
     console.log(`  ask ${q.field}=${q.value} -> ${ev.level}${ev.hint ? ` (${ev.hint})` : ''}`);
   }
 
+  if (status === 'playing') {
+    const res = await post(`/game/${view.gameId}/giveup`, { requestId: randomUUID(), version });
+    status = res.json?.status ?? 'lost';
+  }
   const answer = view.answer ?? started.json.answer;
   if (answer) { brain.learnAnswerFull(answer); brain.flush(); }
   brain.recordGame(status === 'won', attempt);
