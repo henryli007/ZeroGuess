@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="440" viewBox="0 0 920 440">
+<rect width="920" height="440" fill="#ffffff"/>
+<rect x="1" y="1" width="918" height="438" rx="10" fill="none" stroke="#d0d7de"/>
+<text x="60.0" y="46.0" font-family="'WenQuanYi Zen Hei','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="22" fill="#24292f" text-anchor="start" font-weight="600">满知识下六种选人策略的猜数</text>
+<text x="60.0" y="72.0" font-family="'WenQuanYi Zen Hei','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#8b949e" text-anchor="start" font-weight="400">557 名属性完整选手，120 个随机目标，目标均匀抽取，8 次上限</text>
+<text x="60.0" y="96.0" font-family="'WenQuanYi Zen Hei','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" fill="#8b949e" text-anchor="start" font-weight="400">所有策略在 8 次内胜率均为 100%，差别在平均消耗和三次内命中率</text>
+<line x1="205.0" y1="118" x2="205.0" y2="372" stroke="#eaeef2"/>
+<text x="205.0" y="392.0" font-family="'WenQuanYi Zen Hei','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="400">2.6</text>
+<line x1="357.5" y1="118" x2="357.5" y2="372" stroke="#eaeef2"/>
+<text x="357.5" y="392.0" font-family="'WenQuanYi Zen Hei','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="400">2.8</text>
+<line x1="510.0" y1="118" x2="510.0" y2="372" stroke="#eaeef2"/>
+<text x="510.0" y="392.0" font-family="'WenQuanYi Zen Hei','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="400">3.0</text>
+<line x1="662.5" y1="118" x2="662.5" y2="372" stroke="#eaeef2"/>
+<text x="662.5" y="392.0" font-family="'WenQuanYi Zen Hei','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="400">3.2</text>
+<line x1="815.0" y1="118" x2="815.0" y2="372" stroke="#eaeef2"/>
+<text x="815.0" y="392.0" font-family="'WenQuanYi Zen Hei','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="400">3.4</text>
+<text x="193.0" y="142.0" font-family="'WenQuanYi Zen Hei','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#24292f" text-anchor="end" font-weight="600">最小期望剩余（当前）</text>
+<rect x="205" y="129" width="152.5" height="18" rx="4" fill="#2f6feb" opacity="0.9"/>
+<text x="365.5" y="142.0" font-family="'WenQuanYi Zen Hei','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#2f6feb" text-anchor="start" font-weight="600">2.80 猜 · 3 次内 84%</text>
+<text x="193.0" y="182.0" font-family="'WenQuanYi Zen Hei','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" fill="#8b949e" text-anchor="end" font-weight="400">期望对数剩余</text>
+<rect x="205" y="169" width="152.5" height="18" rx="4" fill="#8b949e" opacity="0.55"/>
+<text x="365.5" y="182.0" font-family="'WenQuanYi Zen Hei','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#8b949e" text-anchor="start" font-weight="400">2.80 猜 · 3 次内 84%</text>
+<text x="193.0" y="222.0" font-family="'WenQuanYi Zen Hei','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" fill="#8b949e" text-anchor="end" font-weight="400">香农信息增益</text>
+<rect x="205" y="209" width="152.5" height="18" rx="4" fill="#8b949e" opacity="0.55"/>
+<text x="365.5" y="222.0" font-family="'WenQuanYi Zen Hei','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#8b949e" text-anchor="start" font-weight="400">2.80 猜 · 3 次内 84%</text>
+<text x="193.0" y="262.0" font-family="'WenQuanYi Zen Hei','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" fill="#8b949e" text-anchor="end" font-weight="400">最小最大桶</text>
+<rect x="205" y="249" width="203.3" height="18" rx="4" fill="#8b949e" opacity="0.55"/>
+<text x="416.3" y="262.0" font-family="'WenQuanYi Zen Hei','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#8b949e" text-anchor="start" font-weight="400">2.87 猜 · 3 次内 82%</text>
+<text x="193.0" y="302.0" font-family="'WenQuanYi Zen Hei','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" fill="#8b949e" text-anchor="end" font-weight="400">属性熵（旧）</text>
+<rect x="205" y="289" width="470.2" height="18" rx="4" fill="#8b949e" opacity="0.55"/>
+<text x="683.2" y="302.0" font-family="'WenQuanYi Zen Hei','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#8b949e" text-anchor="start" font-weight="400">3.22 猜 · 3 次内 63%</text>
+<text x="193.0" y="342.0" font-family="'WenQuanYi Zen Hei','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" fill="#8b949e" text-anchor="end" font-weight="400">随机候选</text>
+<rect x="205" y="329" width="521.0" height="18" rx="4" fill="#8b949e" opacity="0.55"/>
+<text x="734.0" y="342.0" font-family="'WenQuanYi Zen Hei','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#8b949e" text-anchor="start" font-weight="400">3.28 猜 · 3 次内 62%</text>
+<text x="60.0" y="424.0" font-family="'WenQuanYi Zen Hei','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#8b949e" text-anchor="start" font-weight="400">数据：data/policy-results.json，由 src/bench-policies.mjs 生成；minExpected 为当前策略</text>
+</svg>

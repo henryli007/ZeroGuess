@@ -1,0 +1,115 @@
+{
+  "generatedAt": "2026-12-03T16:42:08.371Z",
+  "universe": 557,
+  "targets": 120,
+  "rows": [
+    {
+      "policy": "random",
+      "winRate": 1,
+      "avgGuesses": 3.283333333333333,
+      "within3": 0.625,
+      "within5": 0.9916666666666667,
+      "dist": [
+        0,
+        1,
+        19,
+        55,
+        36,
+        8,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "policy": "entropy",
+      "winRate": 1,
+      "avgGuesses": 3.216666666666667,
+      "within3": 0.6333333333333333,
+      "within5": 0.975,
+      "dist": [
+        0,
+        0,
+        28,
+        48,
+        37,
+        4,
+        3,
+        0,
+        0
+      ]
+    },
+    {
+      "policy": "minExpected",
+      "winRate": 1,
+      "avgGuesses": 2.8,
+      "within3": 0.8416666666666667,
+      "within5": 1,
+      "dist": [
+        0,
+        1,
+        43,
+        57,
+        17,
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "policy": "minimax",
+      "winRate": 1,
+      "avgGuesses": 2.8666666666666667,
+      "within3": 0.825,
+      "within5": 1,
+      "dist": [
+        0,
+        0,
+        39,
+        60,
+        19,
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "policy": "expectedLog",
+      "winRate": 1,
+      "avgGuesses": 2.8,
+      "within3": 0.8416666666666667,
+      "within5": 1,
+      "dist": [
+        0,
+        1,
+        43,
+        57,
+        17,
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "policy": "shannon",
+      "winRate": 1,
+      "avgGuesses": 2.8,
+      "within3": 0.8416666666666667,
+      "within5": 1,
+      "dist": [
+        0,
+        1,
+        43,
+        57,
+        17,
+        2,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}
