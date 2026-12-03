@@ -11,7 +11,7 @@ import { thinkDelayMs, typingDelayMs, hardnessFromCandidates, sleep as nap } fro
 const DATA = path.resolve(import.meta.dirname, '../data');
 const mode = process.argv[2] || 'beginner';
 const wantGames = Number(process.argv[3] || 10);
-const LOG = path.join(DATA, 'training-log.jsonl');
+const LOG = process.env.LOG_PATH || path.join(DATA, 'training-log.jsonl');
 const LEARNED = process.env.LEARNED_STORE || path.join(DATA, 'learned.json');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
