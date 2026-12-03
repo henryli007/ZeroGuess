@@ -14,7 +14,7 @@ const NUMERIC = ['age', 'majorChampionships', 'majorAppearances'];
 // While less than this share of the surfaced names is known, a candidate set larger
 // than the remaining budget cannot be enumerated in time: spend the guess on a new
 // name instead. 0 disables the rule. Tuned by the sequential replay in the test log.
-export let EXPLORE_COVERAGE = 0.7;
+export let EXPLORE_COVERAGE = Number(process.env.EXPLORE_COVERAGE ?? 0.7);
 export function setExploreCoverage(v) { EXPLORE_COVERAGE = Number(v); }
 
 const readJson = (file, fallback) => {
