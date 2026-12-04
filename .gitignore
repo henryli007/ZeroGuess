@@ -8,3 +8,7 @@ data/learned.json
 data/training-log.jsonl
 data/train.out
 data/online.out
+
+# local automation state
+data/account.env
+logs/
