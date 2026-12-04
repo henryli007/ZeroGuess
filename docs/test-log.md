@@ -294,3 +294,8 @@ E(g) = (1/|C|) · Σ_b |b|²
 队列回执均为 `queued: true`，账号邮箱验证通过，不在受限池。随机匹配要求
 同难度、双方同时在队列内；这个时段池子接近空，12 场多人对局更可能来自
 房间码。稳定遇到真人需要晚间高峰，或直接用房间码。
+
+2026-12-04 21:52 复测：`location:match:join {difficulty:"easy"}` 返回
+`{"ok":true,"data":{"queued":true}}`。该事件执行与经典匹配相同的
+`requireMatchmakingEligibility`（邮箱、封禁、`matchmaking_restricted`），
+能入队说明账号仍在正常 verified 池，不在受限池。
